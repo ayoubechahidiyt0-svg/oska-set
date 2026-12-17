@@ -665,74 +665,14 @@ async function changePassword(){
 /* ============ المساعد + الموسيقى + التنقل ============ */
 function toggleAIChat(){const c=$('ai-chat-widget');c.style.display=c.style.display==='flex'?'none':'flex'}
 function addMsg(cls,text){const d=document.createElement('div');d.className='message '+cls;d.textContent=text;$('ai-chat-messages').appendChild(d);$('ai-chat-messages').scrollTop=1e6}
-function sendAIMessage(){
-  const inp=$('ai-chat-input'),text=inp.value.trim();if(!text)return;
-  addMsg('user',text);inp.value='';
-  setTimeout(()=>{
-    const q=text.toLowerCase();
-    let r="لتنصيب البوت راجع قسم 'طريقة التنصيب' أعلى الصفحة للتفاصيل الكاملة!";
-    if(q.includes('session')||q.includes('جلسة'))r="للحصول على Session ID: اضغط 'احصل على الجلسة' → أدخل رقم الواتساب → امسح QR Code → انسخ الكود.";
-    else if(q.includes('koyeb')||q.includes('deploy')||q.includes('رفع'))r="للرفع على Koyeb: أنشئ حساباً مجانياً → ابدأ مشروعاً من GitHub → أضف SESSION_ID في متغيرات البيئة → انشر!";
-    else if(q.includes('مطور')||q.includes('مساعدة'))r="تواصل مع المطور عبر زر 'تواصل عبر واتساب' في قسم المطور.";
-    else if(q.includes('مرحبا')||q.includes('سلام'))r="أهلاً بك يا بطل! كيف أخدمك اليوم؟ ⚡";
-    addMsg('bot',r);
-  },600);
+function localAnswer(text){
+  const q=text.toLowerCase();
+  if(q.includes('session')||q.includes('جلسة'))return "للحصول على Session ID: اضغط 'احصل على الجلسة' → أدخل رقم الواتساب → امسح QR Code → انسخ الكود.";
+  if(q.includes('koyeb')||q.includes('deploy')||q.includes('رفع'))return "للرفع على Koyeb: أنشئ حساباً مجانياً → ابدأ مشروعاً من GitHub → أضف SESSION_ID في متغيرات البيئة → انشر!";
+  if(q.includes('مطور')||q.includes('مساعدة'))return "تواصل مع المطور عبر زر 'تواصل عبر واتساب' في قسم المطور.";
+  if(q.includes('مرحبا')||q.includes('سلام'))return "أهلاً بك يا بطل! كيف أخدمك اليوم؟ ⚡";
+  return "لتنصيب البوت راجع قسم 'طريقة التنصيب' أعلى الصفحة للتفاصيل الكاملة!";
 }
-function toggleMusic(){
-  const au=$('bg-audio'),i=$('play-pause-btn').querySelector('i');
-  if(au.paused){au.play().then(()=>i.className='fa-solid fa-pause').catch(()=>toast('تعذّر تشغيل الموسيقى','error'))}
-  else{au.pause();i.className='fa-solid fa-play'}
-}
-function toggleMobileNav(){$('mobile-nav').classList.toggle('open');$('hamburger').classList.toggle('open')}
-function closeMobileNav(){$('mobile-nav').classList.remove('open');$('hamburger').classList.remove('open')}
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;$('scroll-bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100||0)+'%';
-  let cur='';['home','install','deploy','features','developer'].forEach(id=>{const el=$(id);if(el&&window.scrollY>=el.offsetTop-120)cur=id});
-  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
-});
-
-/* ============ الجزيئات ============ */
-function particles(canvas,count,over){
-  const ctx=canvas.getContext('2d');let ps=[];
-  const size=()=>{canvas.width=canvas.clientWidth||innerWidth;canvas.height=canvas.clientHeight||innerHeight};
-  addEventListener('resize',size);size();
-  const mk=()=>({x:Math.random()*canvas.width,y:over?canvas.height+10:Math.random()*canvas.height,r:Math.random()*2.5+.5,sx:Math.random()*.4-.2,sy:-(Math.random()*.7+.2),c:Math.random()>.5?'rgba(0,242,254,.4)':'rgba(127,0,255,.3)'});
-  for(let i=0;i<count;i++)ps.push(mk());
-  (function loop(){
-    if(!canvas.isConnected)return;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    ps.forEach((p,i)=>{p.x+=p.sx;p.y+=p.sy;if(p.y<-5||p.x<0||p.x>canvas.width)ps[i]=mk();ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});
-    requestAnimationFrame(loop);
-  })();
-}
-particles($('particles-canvas'),45,false);
-particles($('splash-canvas'),70,true);
-
-/* ============ شاشة الافتتاح ============ */
-let entered=false;
-function enterSite(withMusic){
-  if(entered)return;entered=true;
-  const sp=$('splash');sp.classList.add('out');document.body.classList.remove('locked');
-  sessionStorage.setItem('oska_splash','1');
-  setTimeout(()=>sp.remove(),950);
-  if(window.AOS)AOS.refresh();
-  if(withMusic===true&&safeUrl(CFG.music)){$('bg-audio').play().then(()=>$('play-pause-btn').querySelector('i').className='fa-solid fa-pause').catch(()=>{})}
-}
-(async function boot(){
-  if(window.AOS)AOS.init({once:true,duration:800});
-  else document.querySelectorAll('[data-aos]').forEach(e=>e.removeAttribute('data-aos'));
-  const loading=loadConfig();
-  if(sessionStorage.getItem('oska_splash')){await loading;$('splash').remove();document.body.classList.remove('locked');return}
-  const steps=['جاري تهيئة النظام...','تحميل الواجهة الملكية...','تفعيل نظام الحماية 🛡️','ربط الخدمات الذكية 🤖','كل شيء جاهز ⚡'];
-  const fill=$('sp-fill'),st=$('sp-status');let p=0,done=false;
-  loading.then(()=>done=true);
-  const iv=setInterval(()=>{
-    p=Math.min(100,p+Math.random()*9+3);
-    if(p>=96&&!done)p=96;            // لا نكمل قبل وصول الإعدادات
-    fill.style.width=p+'%';st.textContent=steps[Math.min(steps.length-1,Math.floor(p/21))]+'  '+Math.floor(p)+'%';
-    if(p>=100){clearInterval(iv);$('sp-enter').classList.add('show')}
-  },180);
-})();
-</script>
-</body>
-</html>
+let aiBusy=false;
+async function sendAIMessage(){
+  const inp=$('ai-chat-input'),text=inp.value.trim(
