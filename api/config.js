@@ -9,3 +9,4 @@ module.exports = handler(async (req, res) => {
   await redis('SET', 'oska:config', JSON.stringify(cfg));
   send(res, 200, cfg);
 });
+
