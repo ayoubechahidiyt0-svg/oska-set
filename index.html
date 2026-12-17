@@ -665,14 +665,13 @@ async function changePassword(){
 /* ============ المساعد + الموسيقى + التنقل ============ */
 function toggleAIChat(){const c=$('ai-chat-widget');c.style.display=c.style.display==='flex'?'none':'flex'}
 function addMsg(cls,text){const d=document.createElement('div');d.className='message '+cls;d.textContent=text;$('ai-chat-messages').appendChild(d);$('ai-chat-messages').scrollTop=1e6}
-function localAnswer(text){
-  const q=text.toLowerCase();
-  if(q.includes('session')||q.includes('جلسة'))return "للحصول على Session ID: اضغط 'احصل على الجلسة' → أدخل رقم الواتساب → امسح QR Code → انسخ الكود.";
-  if(q.includes('koyeb')||q.includes('deploy')||q.includes('رفع'))return "للرفع على Koyeb: أنشئ حساباً مجانياً → ابدأ مشروعاً من GitHub → أضف SESSION_ID في متغيرات البيئة → انشر!";
-  if(q.includes('مطور')||q.includes('مساعدة'))return "تواصل مع المطور عبر زر 'تواصل عبر واتساب' في قسم المطور.";
-  if(q.includes('مرحبا')||q.includes('سلام'))return "أهلاً بك يا بطل! كيف أخدمك اليوم؟ ⚡";
-  return "لتنصيب البوت راجع قسم 'طريقة التنصيب' أعلى الصفحة للتفاصيل الكاملة!";
-}
-let aiBusy=false;
-async function sendAIMessage(){
-  const inp=$('ai-chat-input'),text=inp.value.trim(
+function sendAIMessage(){
+  const inp=$('ai-chat-input'),text=inp.value.trim();if(!text)return;
+  addMsg('user',text);inp.value='';
+  setTimeout(()=>{
+    const q=text.toLowerCase();
+    let r="لتنصيب البوت راجع قسم 'طريقة التنصيب' أعلى الصفحة للتفاصيل الكاملة!";
+    if(q.includes('session')||q.includes('جلسة'))r="للحصول على Session ID: اضغط 'احصل على الجلسة' → أدخل رقم الواتساب → امسح QR Code → انسخ الكود.";
+    else if(q.includes('koyeb')||q.includes('deploy')||q.includes('رفع'))r="للرفع على Koyeb: أنشئ حساباً مجانياً → ابدأ مشروعاً من GitHub → أضف SESSION_ID في متغيرات البيئة → انشر!";
+    else if(q.includes('مطور')||q.includes('مساعدة'))r="تواصل مع المطور عبر زر 'تواصل عبر واتساب' في قسم المطور.";
+    else if(q.includes('مرحبا')||q.includes('سلام'))r="أهلاً بك يا 
